@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "smailmod",
+  "version": "${version}",
+  "name": "Smail Mod",
+  "description": "Client utility mod: PulseVisuals-style HUD, FPS/XYZ info, profiles and settings menu.",
+  "authors": ["Smail"],
+  "license": "MIT",
+  "icon": "assets/smailmod/icon.png",
+  "environment": "client",
+  "mixins": ["smailmod.mixins.json"],
+  "entrypoints": { "client": ["com.smailmod.SmailMod"] },
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

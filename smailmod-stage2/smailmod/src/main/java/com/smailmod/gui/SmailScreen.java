@@ -1,0 +1,113 @@
+package com.smailmod.gui;
+
+import com.smailmod.core.*;
+import com.smailmod.core.Module;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.widget.SliderWidget;
+import net.minecraft.text.Text;
+
+import java.util.List;
+
+public class SmailScreen extends Screen {
+    private static Category cat = Category.HUD;
+    private static Module sel;
+    private static final int W = 380, H = 190;
+    private int left, top;
+
+    public SmailScreen() { super(Text.literal("Smail Mod")); }
+
+    @Override public boolean shouldPause() { return false; }
+
+    @Override
+    protected void init() {
+        left = (width - W) / 2;
+        top = (height - H) / 2;
+
+        int y = top + 26;
+        for (Category c : Category.values()) {
+            addDrawableChild(ButtonWidget.builder(Text.literal((c == cat ? "> " : "") + c.label), b -> {
+                cat = c; sel = null; rebuild();
+            }).dimensions(left + 6, y, 68, 16).build());
+            y += 18;
+        }
+
+        y = top + 26;
+        for (Module m : ModuleManager.inCategory(cat)) {
+            addDrawableChild(ButtonWidget.builder(Text.literal((m.enabled ? "[+] " : "[-] ") + m.name), b -> {
+                sel = m; rebuild();
+            }).dimensions(left + 80, y, 88, 16).build());
+            y += 18;
+        }
+
+        if (sel != null && sel.category == cat) {
+            addDrawableChild(ButtonWidget.builder(Text.literal("Enabled: " + (sel.enabled ? "ON" : "OFF")), b -> {
+                sel.enabled = !sel.enabled; rebuild();
+            }).dimensions(left + 174, top + 26, 198, 16).build());
+            int i = 0;
+            for (Setting s : sel.settings) {
+                int col = i / 6, row = i % 6;
+                int x = left + 174 + col * 100, yy = top + 44 + row * 18;
+                if (s.type == Setting.Type.NUMBER) {
+                    addDrawableChild(new NumSlider(x, yy, 98, s));
+                } else {
+                    addDrawableChild(ButtonWidget.builder(Text.literal(s.label + ": " + s.display()), b -> {
+                        if (s.type == Setting.Type.BOOL) s.toggle(); else s.nextColor();
+                        b.setMessage(Text.literal(s.label + ": " + s.display()));
+                    }).dimensions(x, yy, 98, 16).build());
+                }
+                i++;
+            }
+        }
+
+        int by = top + H - 22;
+        addDrawableChild(ButtonWidget.builder(Text.literal("Profile: " + ConfigManager.active), b -> {
+            ConfigManager.nextProfile(); rebuild();
+        }).dimensions(left + 6, by, 120, 16).build());
+        addDrawableChild(ButtonWidget.builder(Text.literal("New"), b -> {
+            ConfigManager.createProfile(); rebuild();
+        }).dimensions(left + 130, by, 40, 16).build());
+        addDrawableChild(ButtonWidget.builder(Text.literal("Reset"), b -> {
+            ConfigManager.resetCurrent(); rebuild();
+        }).dimensions(left + 174, by, 50, 16).build());
+    }
+
+    private void rebuild() { clearChildren(); init(); }
+
+    @Override
+    public void renderBackground(DrawContext ctx, int mx, int my, float delta) {
+        super.renderBackground(ctx, mx, my, delta);
+        ctx.fill(left, top, left + W, top + H, 0xE0101018);
+        ctx.fill(left, top, left + W, top + 1, 0xFF8C64FF);
+    }
+
+    @Override
+    public void render(DrawContext ctx, int mx, int my, float delta) {
+        super.render(ctx, mx, my, delta);
+        ctx.drawText(textRenderer, "Smail Mod", left + 8, top + 9, 0xFF8C64FF, true);
+        if (ModuleManager.inCategory(cat).isEmpty())
+            ctx.drawText(textRenderer, "Coming in next stages", left + 82, top + 30, 0xFFAAAAAA, false);
+        else if (sel == null || sel.category != cat)
+            ctx.drawText(textRenderer, "Select a module", left + 176, top + 30, 0xFFAAAAAA, false);
+    }
+
+    @Override
+    public void close() {
+        ConfigManager.save();
+        super.close();
+    }
+
+    private static class NumSlider extends SliderWidget {
+        private final Setting s;
+        NumSlider(int x, int y, int w, Setting s) {
+            super(x, y, w, 16, Text.empty(), (s.value - s.min) / (s.max - s.min));
+            this.s = s;
+            updateMessage();
+        }
+        @Override protected void updateMessage() {
+            if (s != null) setMessage(Text.literal(s.label + ": " + s.display()));
+        }
+        @Override protected void applyValue() { s.setValue(s.min + value * (s.max - s.min)); }
+    }
+}

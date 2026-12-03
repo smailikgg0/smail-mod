@@ -1,0 +1,59 @@
+package com.smailmod.core;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public final class ModuleManager {
+    public static final List<Module> ALL = new ArrayList<>();
+
+    public static final Module PULSE = register(new Module("pulsebar", "Pulse Bar", Category.HUD, true)
+            .add(Setting.bool("logo", "Logo", true))
+            .add(Setting.bool("head", "Head", true))
+            .add(Setting.bool("name", "Nickname", true))
+            .add(Setting.bool("ping", "Ping", true))
+            .add(Setting.bool("fps", "FPS", true))
+            .add(Setting.num("posX", "X position %", 50, 0, 100, 1))
+            .add(Setting.num("posY", "Y position %", 2, 0, 100, 1))
+            .add(Setting.num("opacity", "Opacity %", 65, 0, 100, 1))
+            .add(Setting.num("scale", "Scale", 1.0, 0.5, 2.0, 0.1))
+            .add(Setting.color("color", "Text color", 0)));
+
+    public static final Module INFO = register(new Module("infohud", "FPS & Coordinates", Category.HUD, true)
+            .add(Setting.bool("fps", "Current FPS", true))
+            .add(Setting.bool("max", "Max FPS", true))
+            .add(Setting.bool("avg", "Avg FPS", true))
+            .add(Setting.bool("min", "Min FPS", true))
+            .add(Setting.bool("coords", "Coordinates", true))
+            .add(Setting.num("posX", "X position %", 1, 0, 100, 1))
+            .add(Setting.num("posY", "Y position %", 12, 0, 100, 1))
+            .add(Setting.num("opacity", "Background %", 35, 0, 100, 1))
+            .add(Setting.num("scale", "Text size", 1.0, 0.5, 2.5, 0.1))
+            .add(Setting.color("color", "Text color", 0)));
+
+    public static final Module STREAMER = register(new Module("streamer", "Streamer Mode", Category.MISC, false)
+            .add(Setting.bool("hideName", "Hide nickname", true))
+            .add(Setting.bool("hideCoords", "Hide coordinates", true)));
+
+    // ---- Stage 2: BactroMod-style visuals ----
+    public static final Module FULLBRIGHT = register(new Module("fullbright", "Fullbright", Category.VISUALS, false)
+            .add(Setting.num("level", "Brightness", 12, 1, 15, 0.5)));
+
+    public static final Module NIGHTVISION = register(new Module("nvcleanup", "Night Vision Cleanup", Category.VISUALS, false));
+
+    public static final Module PUMPKIN = register(new Module("nopumpkin", "No Pumpkin Blur", Category.VISUALS, false));
+
+    public static final Module LOWFIRE = register(new Module("lowfire", "Low Fire", Category.VISUALS, false)
+            .add(Setting.num("drop", "Fire drop", 0.3, 0.0, 0.6, 0.05)));
+
+    private static Module register(Module m) { ALL.add(m); return m; }
+
+    public static List<Module> inCategory(Category c) {
+        List<Module> out = new ArrayList<>();
+        for (Module m : ALL) if (m.category == c) out.add(m);
+        return out;
+    }
+
+    public static void resetAll() { ALL.forEach(Module::reset); }
+
+    private ModuleManager() {}
+}

@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "com.smailmod.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "SimpleOptionMixin",
+    "GameRendererMixin",
+    "InGameHudMixin",
+    "InGameOverlayRendererMixin"
+  ],
+  "injectors": { "defaultRequire": 0 }
+}
