@@ -7,6 +7,11 @@
     "GameOptionsMixin",
     "GameRendererMixin",
     "InGameHudMixin",
+    "AtmosphericFogMixin",
+    "WaterFogMixin",
+    "LavaFogMixin",
+    "PowderSnowFogMixin",
+    "ParticleManagerMixin",
     "HeldItemRendererMixin",
     "InGameOverlayRendererMixin"
   ],

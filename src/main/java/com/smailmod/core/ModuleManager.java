@@ -62,6 +62,18 @@ public final class ModuleManager {
 
     public static final Module RIPTIDEFIX = register(new Module("riptidefix", "Riptide + Shield Fix", Category.VISUALS, false));
 
+    // ---- Stage 3: fog and totem ----
+    public static final Module FOG = register(new Module("fog", "Fog Controls", Category.WORLD, false)
+            .add(Setting.bool("terrain", "No terrain fog", false))
+            .add(Setting.num("distance", "Terrain fog dist x", 1.0, 1.0, 4.0, 0.1))
+            .add(Setting.bool("water", "No water fog", false))
+            .add(Setting.bool("lava", "No lava fog", false))
+            .add(Setting.bool("snow", "No powder snow fog", false)));
+
+    public static final Module TOTEM = register(new Module("totempop", "Small Totem Pop", Category.ANIMATIONS, false)
+            .add(Setting.bool("animation", "Show pop animation", true))
+            .add(Setting.num("particles", "Particles %", 30, 0, 100, 5)));
+
     private static Module register(Module m) { ALL.add(m); return m; }
 
     public static List<Module> inCategory(Category c) {

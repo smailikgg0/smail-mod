@@ -31,9 +31,14 @@ jobs:
             CLASSES=$(grep -E '^net/minecraft/client/render/(GameRenderer|item/HeldItemRenderer|LightmapTextureManager|Camera|WorldRenderer)\.class$|^net/minecraft/client/gui/hud/InGameHud\.class$|^net/minecraft/client/network/ClientPlayNetworkHandler\.class$|^net/minecraft/client/particle/ParticleManager\.class$|^net/minecraft/client/.*Fog[A-Za-z]*\.class$' classes.txt | sed 's/\.class$//; s#/#.#g')
             echo "Classes: $CLASSES" >> signatures.txt
             javap -p -cp "$JAR" $CLASSES >> signatures.txt 2>&1 || true
+            grep -E '^net/minecraft/client/.*(Float|Totem|Boat)' classes.txt > classes_filtered.txt || true
+            javap -p -c -cp "$JAR" net.minecraft.client.render.item.HeldItemRenderer net.minecraft.client.render.GameRenderer > bytecode.txt 2>&1 || true
           fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: signatures
-          path: signatures.txt
+          path: |
+            signatures.txt
+            classes_filtered.txt
+            bytecode.txt

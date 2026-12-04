@@ -3,6 +3,7 @@ package com.smailmod.visual;
 import com.smailmod.core.ModuleManager;
 import com.smailmod.core.Module;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
+import net.minecraft.client.render.fog.FogData;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -73,6 +74,45 @@ public final class Visuals {
             m.translate(-px, -py, -pz);
         }
         return true;
+    }
+
+    // ---------- Fog ----------
+    private static void far(FogData d) {
+        float f = 1.0E6f;
+        d.environmentalStart = f;
+        d.environmentalEnd = f + 1000f;
+        d.renderDistanceStart = f;
+        d.renderDistanceEnd = f + 1000f;
+        d.skyEnd = f + 1000f;
+        d.cloudEnd = f + 1000f;
+    }
+
+    public static void fogTerrain(FogData d) {
+        Module m = ModuleManager.FOG;
+        if (!m.enabled) return;
+        if (m.on("terrain")) {
+            hit("fog-terrain");
+            far(d);
+            return;
+        }
+        float k = (float) m.num("distance");
+        if (k != 1.0f) {
+            hit("fog-distance");
+            d.environmentalStart *= k;
+            d.environmentalEnd *= k;
+            d.renderDistanceStart *= k;
+            d.renderDistanceEnd *= k;
+            d.skyEnd *= k;
+            d.cloudEnd *= k;
+        }
+    }
+
+    public static void fogFluid(FogData d, String key) {
+        Module m = ModuleManager.FOG;
+        if (m.enabled && m.on(key)) {
+            hit("fog-" + key);
+            far(d);
+        }
     }
 
     private Visuals() {}
