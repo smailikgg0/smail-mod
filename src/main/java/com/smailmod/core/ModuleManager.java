@@ -30,6 +30,15 @@ public final class ModuleManager {
             .add(Setting.num("scale", "Text size", 1.0, 0.5, 2.5, 0.1))
             .add(Setting.color("color", "Text color", 0)));
 
+    public static final Module ATTACK = register(new Module("attackindicator", "Attack Indicator", Category.HUD, false)
+            .add(Setting.bool("hideFull", "Hide when ready", true))
+            .add(Setting.bool("percent", "Show percent", false))
+            .add(Setting.num("offsetX", "X offset", 0, -100, 100, 1))
+            .add(Setting.num("offsetY", "Y offset", 14, -100, 100, 1))
+            .add(Setting.num("scale", "Size", 1.0, 0.5, 3.0, 0.1))
+            .add(Setting.num("opacity", "Opacity %", 70, 0, 100, 1))
+            .add(Setting.color("color", "Bar color", 1)));
+
     public static final Module STREAMER = register(new Module("streamer", "Streamer Mode", Category.MISC, false)
             .add(Setting.bool("hideName", "Hide nickname", true))
             .add(Setting.bool("hideCoords", "Hide coordinates", true)));

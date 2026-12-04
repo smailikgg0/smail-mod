@@ -44,6 +44,7 @@ public final class Hud {
         infoAnim = approach(infoAnim, ModuleManager.INFO.enabled, dt);
         if (pulseAnim > 0.02f) renderPulse(ctx, mc, ModuleManager.PULSE, pulseAnim);
         if (infoAnim > 0.02f) renderInfo(ctx, mc, ModuleManager.INFO, infoAnim);
+        if (ModuleManager.ATTACK.enabled) renderAttack(ctx, mc, ModuleManager.ATTACK);
     }
 
     // ---------- PulseVisuals-style bar ----------
@@ -168,6 +169,35 @@ public final class Hud {
         if (bgA > 0) ctx.fill(0, 0, w + 4, h, Gfx.argb(bgA, 0x000000));
         int col = Gfx.argb((int) (255 * anim), m.get("color").rgb());
         for (int i = 0; i < lines.size(); i++) ctx.drawText(tr, lines.get(i), 2, 2 + i * lh, col, true);
+        st.popMatrix();
+    }
+
+    // ---------- Attack cooldown indicator ----------
+    private static void renderAttack(DrawContext ctx, MinecraftClient mc, Module m) {
+        float progress = Math.max(0f, Math.min(1f, mc.player.getAttackCooldownProgress(0.0f)));
+        boolean full = progress >= 0.999f;
+        if (full && m.on("hideFull")) return;
+
+        int w = 30, h = 4;
+        float scale = (float) m.num("scale");
+        int cx = ctx.getScaledWindowWidth() / 2 + (int) m.num("offsetX");
+        int cy = ctx.getScaledWindowHeight() / 2 + (int) m.num("offsetY");
+        int a = (int) (m.num("opacity") / 100.0 * 255);
+        int rgb = m.get("color").rgb();
+
+        Matrix3x2fStack st = ctx.getMatrices();
+        st.pushMatrix();
+        st.translate(cx, cy);
+        st.scale(scale, scale);
+        int x = -w / 2;
+        ctx.fill(x - 1, -1, x + w + 1, h + 1, Gfx.argb(a / 2, 0x000000));
+        ctx.fill(x, 0, x + w, h, Gfx.argb(a / 3, 0x000000));
+        ctx.fill(x, 0, x + (int) (w * progress), h, Gfx.argb(a, rgb));
+        if (m.on("percent")) {
+            String txt = (int) (progress * 100) + "%";
+            ctx.drawText(mc.textRenderer, txt, -mc.textRenderer.getWidth(txt) / 2, h + 3,
+                    Gfx.argb(Math.max(a, 90), 0xFFFFFF), true);
+        }
         st.popMatrix();
     }
 

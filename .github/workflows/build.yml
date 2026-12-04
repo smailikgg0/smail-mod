@@ -18,4 +18,22 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: smailmod-jar
-          path: build/libs/*.jar
+          path: build/libs/smailmod-*[0-9].jar
+      - name: Dump Minecraft method signatures (for development)
+        if: always()
+        run: |
+          echo "Gradle loom cache jars:" > signatures.txt
+          find ~/.gradle -name '*.jar' -path '*loom*' >> signatures.txt || true
+          JAR=$(find ~/.gradle -name '*.jar' -path '*loom*' | grep -i yarn | grep -iv sources | head -1)
+          echo "Using: $JAR" >> signatures.txt
+          if [ -n "$JAR" ]; then
+            unzip -Z1 "$JAR" > classes.txt
+            CLASSES=$(grep -E '^net/minecraft/client/render/(GameRenderer|item/HeldItemRenderer|LightmapTextureManager|Camera|WorldRenderer)\.class$|^net/minecraft/client/gui/hud/InGameHud\.class$|^net/minecraft/client/network/ClientPlayNetworkHandler\.class$|^net/minecraft/client/particle/ParticleManager\.class$|^net/minecraft/client/.*Fog[A-Za-z]*\.class$' classes.txt | sed 's/\.class$//; s#/#.#g')
+            echo "Classes: $CLASSES" >> signatures.txt
+            javap -p -cp "$JAR" $CLASSES >> signatures.txt 2>&1 || true
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: signatures
+          path: signatures.txt
