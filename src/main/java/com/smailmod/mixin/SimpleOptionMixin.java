@@ -16,7 +16,7 @@ public abstract class SimpleOptionMixin {
     @Inject(method = "getValue()Ljava/lang/Object;", at = @At("RETURN"), cancellable = true, require = 0)
     private void smail$gamma(CallbackInfoReturnable<Object> cir) {
         Module m = ModuleManager.FULLBRIGHT;
-        if (!m.enabled) return;
+        if (!m.enabled || Visuals.savingOptions) return;
         MinecraftClient mc = MinecraftClient.getInstance();
         if (mc == null || mc.options == null) return;
         if ((Object) this != mc.options.getGamma()) return;

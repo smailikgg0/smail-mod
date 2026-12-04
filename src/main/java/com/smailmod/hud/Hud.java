@@ -65,8 +65,8 @@ public final class Hud {
         List<Seg> segs = new ArrayList<>();
 
         if (m.on("logo")) {
-            widths.add(12);
-            segs.add((c, t, x, col, al) -> c.drawTexture(RenderPipelines.GUI_TEXTURED, LOGO, x, 4, 0f, 0f, 12, 12, 12, 12));
+            widths.add(16);
+            segs.add((c, t, x, col, al) -> c.drawTexture(RenderPipelines.GUI_TEXTURED, LOGO, x, 2, 0f, 0f, 16, 16, 16, 16));
         }
         boolean head = m.on("head") && entry != null, nm = m.on("name");
         if (head || nm) {

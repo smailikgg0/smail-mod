@@ -10,6 +10,8 @@ import java.util.Set;
 public final class Visuals {
     private static final Set<String> LOGGED = new HashSet<>();
     private static boolean firePushed;
+    /** True while options.txt is being written (set by GameOptionsMixin). */
+    public static volatile boolean savingOptions;
 
     /** Logs once per hook so you can verify in latest.log that a mixin really fired. */
     public static void hit(String hook) {
