@@ -1,7 +1,13 @@
 package com.smailmod.visual;
 
 import com.smailmod.core.ModuleManager;
+import com.smailmod.core.Module;
+import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.util.Arm;
+import net.minecraft.util.Hand;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -30,6 +36,43 @@ public final class Visuals {
         if (!firePushed) return;
         m.pop();
         firePushed = false;
+    }
+
+    /**
+     * First-person held item tweaks (Low Shield, Item Scaling, Riptide + Shield Fix).
+     * Returns true if a matrix push was made (caller must pop it afterwards).
+     */
+    public static boolean heldBegin(AbstractClientPlayerEntity player, Hand hand, ItemStack stack, MatrixStack m) {
+        if (stack == null || stack.isEmpty()) return false;
+        boolean shield = stack.isOf(Items.SHIELD);
+        boolean hide = ModuleManager.RIPTIDEFIX.enabled && shield && player.isUsingRiptide();
+        boolean low = ModuleManager.LOWSHIELD.enabled && shield;
+        boolean scale = ModuleManager.ITEMSCALE.enabled && !stack.isOf(Items.FILLED_MAP);
+        if (!hide && !low && !scale) return false;
+
+        m.push();
+        if (hide) {
+            // Riptide: the shield would cover the screen, so move it out of view.
+            hit("riptidefix");
+            m.translate(0.0, -3.0, 0.0);
+            return true;
+        }
+        if (low) {
+            hit("lowshield");
+            m.translate(0.0, -ModuleManager.LOWSHIELD.num("drop"), 0.0);
+        }
+        if (scale) {
+            hit("itemscale");
+            float s = (float) ModuleManager.ITEMSCALE.num("scale");
+            Arm arm = hand == Hand.MAIN_HAND ? player.getMainArm() : player.getMainArm().getOpposite();
+            double side = arm == Arm.RIGHT ? 1.0 : -1.0;
+            // Scale around the point where vanilla places the held item.
+            double px = side * 0.56, py = -0.52, pz = -0.72;
+            m.translate(px, py, pz);
+            m.scale(s, s, s);
+            m.translate(-px, -py, -pz);
+        }
+        return true;
     }
 
     private Visuals() {}

@@ -45,6 +45,14 @@ public final class ModuleManager {
     public static final Module LOWFIRE = register(new Module("lowfire", "Low Fire", Category.VISUALS, false)
             .add(Setting.num("drop", "Fire drop", 0.3, 0.0, 0.6, 0.05)));
 
+    public static final Module LOWSHIELD = register(new Module("lowshield", "Low Shield", Category.VISUALS, false)
+            .add(Setting.num("drop", "Shield drop", 0.2, 0.0, 0.6, 0.05)));
+
+    public static final Module ITEMSCALE = register(new Module("itemscale", "Item Scaling", Category.VISUALS, false)
+            .add(Setting.num("scale", "Item scale", 0.8, 0.3, 1.5, 0.05)));
+
+    public static final Module RIPTIDEFIX = register(new Module("riptidefix", "Riptide + Shield Fix", Category.VISUALS, false));
+
     private static Module register(Module m) { ALL.add(m); return m; }
 
     public static List<Module> inCategory(Category c) {

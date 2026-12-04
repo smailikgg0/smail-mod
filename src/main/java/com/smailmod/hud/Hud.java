@@ -65,8 +65,16 @@ public final class Hud {
         List<Seg> segs = new ArrayList<>();
 
         if (m.on("logo")) {
-            widths.add(16);
-            segs.add((c, t, x, col, al) -> c.drawTexture(RenderPipelines.GUI_TEXTURED, LOGO, x, 2, 0f, 0f, 16, 16, 16, 16));
+            widths.add(12);
+            segs.add((c, t, x, col, al) -> {
+                // 16x16 texture drawn at 12x12 (same size as the player head)
+                Matrix3x2fStack ls = c.getMatrices();
+                ls.pushMatrix();
+                ls.translate(x, 4);
+                ls.scale(0.75f, 0.75f);
+                c.drawTexture(RenderPipelines.GUI_TEXTURED, LOGO, 0, 0, 0f, 0f, 16, 16, 16, 16);
+                ls.popMatrix();
+            });
         }
         boolean head = m.on("head") && entry != null, nm = m.on("name");
         if (head || nm) {
