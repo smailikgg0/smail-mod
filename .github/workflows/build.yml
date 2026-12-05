@@ -19,26 +19,34 @@ jobs:
         with:
           name: smailmod-jar
           path: build/libs/smailmod-*[0-9].jar
-      - name: Dump Minecraft method signatures (for development)
+      - name: Dump Minecraft info (for development)
         if: always()
         run: |
-          echo "Gradle loom cache jars:" > signatures.txt
-          find ~/.gradle -name '*.jar' -path '*loom*' >> signatures.txt || true
-          JAR=$(find ~/.gradle -name '*.jar' -path '*loom*' | grep -i yarn | grep -iv sources | head -1)
-          echo "Using: $JAR" >> signatures.txt
+          JAR=$(find ~/.gradle -path '*minecraftMaven/net/minecraft/minecraft-merged/*' -name '*.jar' | head -1)
+          echo "Using: $JAR" > signatures.txt
           if [ -n "$JAR" ]; then
-            unzip -Z1 "$JAR" > classes.txt
-            CLASSES=$(grep -E '^net/minecraft/client/render/(GameRenderer|item/HeldItemRenderer|LightmapTextureManager|Camera|WorldRenderer)\.class$|^net/minecraft/client/gui/hud/InGameHud\.class$|^net/minecraft/client/network/ClientPlayNetworkHandler\.class$|^net/minecraft/client/particle/ParticleManager\.class$|^net/minecraft/client/.*Fog[A-Za-z]*\.class$' classes.txt | sed 's/\.class$//; s#/#.#g')
-            echo "Classes: $CLASSES" >> signatures.txt
-            javap -p -cp "$JAR" $CLASSES >> signatures.txt 2>&1 || true
-            grep -E '^net/minecraft/client/.*(Float|Totem|Boat)' classes.txt > classes_filtered.txt || true
-            javap -p -c -cp "$JAR" net.minecraft.client.render.item.HeldItemRenderer net.minecraft.client.render.GameRenderer > bytecode.txt 2>&1 || true
+            mkdir x && unzip -q "$JAR" 'net/minecraft/client/*' -d x
+            grep -rl -i 'floatingItem' x > floating_refs.txt || true
+            grep -rl 'BoatEntity' x/net/minecraft/client > boat_refs.txt || true
+            javap -p -c -cp "$JAR" net.minecraft.client.render.item.HeldItemRenderer > bytecode_helditem.txt 2>&1 || true
+            javap -p -c -cp "$JAR" net.minecraft.client.render.GameRenderer > bytecode_gamerenderer.txt 2>&1 || true
+            for f in $(cat floating_refs.txt); do
+              c=$(echo "$f" | sed 's#^x/##; s#\.class$##; s#/#.#g')
+              echo "######## $c" >> floating_bytecode.txt
+              javap -p -c -cp "$JAR" "$c" >> floating_bytecode.txt 2>&1 || true
+            done
           fi
+          if [ -n "$JAR" ]; then javap -p -cp "$JAR" net.minecraft.client.gui.DrawContext net.minecraft.entity.player.ItemCooldownManager net.minecraft.entity.effect.StatusEffectInstance net.minecraft.client.gui.PlayerSkinDrawer > api_signatures.txt 2>&1 || true; fi
+          ls -la >> signatures.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: signatures
           path: |
             signatures.txt
-            classes_filtered.txt
-            bytecode.txt
+            api_signatures.txt
+            floating_refs.txt
+            boat_refs.txt
+            bytecode_helditem.txt
+            bytecode_gamerenderer.txt
+            floating_bytecode.txt

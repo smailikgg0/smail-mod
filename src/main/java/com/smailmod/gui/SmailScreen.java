@@ -14,6 +14,7 @@ public class SmailScreen extends Screen {
     private static Category cat = Category.HUD;
     private static Module sel;
     private static final int W = 380, H = 190;
+    private static final int ACCENT = 0xFFFFD23F; // yellow
     private int left, top;
 
     public SmailScreen() { super(Text.literal("Smail Mod")); }
@@ -79,13 +80,18 @@ public class SmailScreen extends Screen {
     public void renderBackground(DrawContext ctx, int mx, int my, float delta) {
         super.renderBackground(ctx, mx, my, delta);
         ctx.fill(left, top, left + W, top + H, 0xE0101018);
-        ctx.fill(left, top, left + W, top + 1, 0xFF8C64FF);
+        // yellow frame
+        ctx.fill(left, top, left + W, top + 1, ACCENT);
+        ctx.fill(left, top + H - 1, left + W, top + H, ACCENT);
+        ctx.fill(left, top, left + 1, top + H, ACCENT);
+        ctx.fill(left + W - 1, top, left + W, top + H, ACCENT);
+        ctx.fill(left + 6, top + 21, left + W - 6, top + 22, 0x80FFD23F);
     }
 
     @Override
     public void render(DrawContext ctx, int mx, int my, float delta) {
         super.render(ctx, mx, my, delta);
-        ctx.drawText(textRenderer, "Smail Mod", left + 8, top + 9, 0xFF8C64FF, true);
+        ctx.drawText(textRenderer, "Smail Mod", left + 8, top + 9, ACCENT, true);
         if (ModuleManager.inCategory(cat).isEmpty())
             ctx.drawText(textRenderer, "Coming in next stages", left + 82, top + 30, 0xFFAAAAAA, false);
         else if (sel == null || sel.category != cat)

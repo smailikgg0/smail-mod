@@ -14,7 +14,14 @@ import net.minecraft.client.render.RenderTickCounter;
 import net.minecraft.util.Identifier;
 import org.joml.Matrix3x2fStack;
 
+import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.List;
 import java.util.Locale;
 
@@ -45,6 +52,9 @@ public final class Hud {
         if (pulseAnim > 0.02f) renderPulse(ctx, mc, ModuleManager.PULSE, pulseAnim);
         if (infoAnim > 0.02f) renderInfo(ctx, mc, ModuleManager.INFO, infoAnim);
         if (ModuleManager.ATTACK.enabled) renderAttack(ctx, mc, ModuleManager.ATTACK);
+        if (ModuleManager.ARMOR.enabled) renderArmor(ctx, mc, ModuleManager.ARMOR);
+        if (ModuleManager.EFFECTS.enabled) renderEffects(ctx, mc, ModuleManager.EFFECTS);
+        if (ModuleManager.COOLDOWNS.enabled) renderCooldowns(ctx, mc, ModuleManager.COOLDOWNS);
     }
 
     // ---------- PulseVisuals-style bar ----------
@@ -197,6 +207,124 @@ public final class Hud {
             String txt = (int) (progress * 100) + "%";
             ctx.drawText(mc.textRenderer, txt, -mc.textRenderer.getWidth(txt) / 2, h + 3,
                     Gfx.argb(Math.max(a, 90), 0xFFFFFF), true);
+        }
+        st.popMatrix();
+    }
+
+    // ---------- Armor HUD ----------
+    private static void renderArmor(DrawContext ctx, MinecraftClient mc, Module m) {
+        EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+        List<ItemStack> items = new ArrayList<>();
+        for (EquipmentSlot slot : slots) {
+            ItemStack st = mc.player.getEquippedStack(slot);
+            if (!st.isEmpty()) items.add(st);
+        }
+        if (items.isEmpty()) return;
+
+        TextRenderer tr = mc.textRenderer;
+        boolean vertical = m.on("vertical"), dur = m.on("durability");
+        int cell = dur ? (vertical ? 18 : 40) : 18;
+        int w = vertical ? (dur ? 16 + 3 + tr.getWidth("100%") : 16) : items.size() * cell;
+        int h = vertical ? items.size() * 18 : (dur ? 16 + 11 : 16);
+        float scale = (float) m.num("scale");
+        int px = (int) ((ctx.getScaledWindowWidth() - w * scale) * m.num("posX") / 100.0);
+        int py = (int) ((ctx.getScaledWindowHeight() - h * scale) * m.num("posY") / 100.0);
+
+        Matrix3x2fStack st = ctx.getMatrices();
+        st.pushMatrix();
+        st.translate(px, py);
+        st.scale(scale, scale);
+        for (int i = 0; i < items.size(); i++) {
+            ItemStack stack = items.get(i);
+            int x = vertical ? 0 : i * cell;
+            int y = vertical ? i * 18 : 0;
+            ctx.drawItem(stack, x, y);
+            if (dur && stack.isDamageable()) {
+                int max = stack.getMaxDamage();
+                int pct = Math.max(0, Math.min(100, 100 * (max - stack.getDamage()) / Math.max(1, max)));
+                int rgb = ((255 * (100 - pct) / 100) << 16) | ((255 * pct / 100) << 8);
+                String txt = pct + "%";
+                if (vertical) ctx.drawText(tr, txt, x + 19, y + 4, Gfx.argb(255, rgb), true);
+                else ctx.drawText(tr, txt, x + 8 - tr.getWidth(txt) / 2, y + 18, Gfx.argb(255, rgb), true);
+            }
+        }
+        st.popMatrix();
+    }
+
+    // ---------- Potion effects HUD ----------
+    private static final String[] ROMAN = {"I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"};
+
+    private static void renderEffects(DrawContext ctx, MinecraftClient mc, Module m) {
+        List<String> lines = new ArrayList<>();
+        List<Integer> colors = new ArrayList<>();
+        for (StatusEffectInstance e : mc.player.getStatusEffects()) {
+            String name = e.getEffectType().value().getName().getString();
+            int amp = e.getAmplifier();
+            String lvl = amp < ROMAN.length ? ROMAN[amp] : String.valueOf(amp + 1);
+            String line = name + " " + lvl;
+            if (m.on("timer")) {
+                if (e.isInfinite()) line += "  **:**";
+                else {
+                    int sec = Math.max(0, e.getDuration() / 20);
+                    line += String.format(Locale.ROOT, "  %d:%02d", sec / 60, sec % 60);
+                }
+            }
+            lines.add(line);
+            colors.add(e.getEffectType().value().getColor());
+        }
+        if (lines.isEmpty()) return;
+
+        TextRenderer tr = mc.textRenderer;
+        int w = 0;
+        for (String l : lines) w = Math.max(w, tr.getWidth(l));
+        int h = lines.size() * 10 + 2;
+        float scale = (float) m.num("scale");
+        int px = (int) ((ctx.getScaledWindowWidth() - (w + 4) * scale) * m.num("posX") / 100.0);
+        int py = (int) ((ctx.getScaledWindowHeight() - h * scale) * m.num("posY") / 100.0);
+
+        Matrix3x2fStack st = ctx.getMatrices();
+        st.pushMatrix();
+        st.translate(px, py);
+        st.scale(scale, scale);
+        int bgA = (int) (m.num("opacity") / 100.0 * 255);
+        if (bgA > 0) ctx.fill(0, 0, w + 4, h, Gfx.argb(bgA, 0x000000));
+        for (int i = 0; i < lines.size(); i++) {
+            int rgb = colors.get(i) == 0 ? 0xFFFFFF : colors.get(i);
+            ctx.drawText(tr, lines.get(i), 2, 2 + i * 10, Gfx.argb(255, rgb), true);
+        }
+        st.popMatrix();
+    }
+
+    // ---------- Vanilla item cooldowns HUD ----------
+    private static void renderCooldowns(DrawContext ctx, MinecraftClient mc, Module m) {
+        Map<Item, Float> active = new LinkedHashMap<>();
+        var inv = mc.player.getInventory();
+        for (int i = 0; i < inv.size(); i++) {
+            ItemStack stack = inv.getStack(i);
+            if (stack.isEmpty() || active.containsKey(stack.getItem())) continue;
+            float p = mc.player.getItemCooldownManager().getCooldownProgress(stack, 0.0f);
+            if (p > 0f) active.put(stack.getItem(), p);
+        }
+        if (active.isEmpty()) return;
+
+        int count = active.size();
+        int w = count * 22, h = 22;
+        float scale = (float) m.num("scale");
+        int px = (int) ((ctx.getScaledWindowWidth() - w * scale) * m.num("posX") / 100.0);
+        int py = (int) ((ctx.getScaledWindowHeight() - h * scale) * m.num("posY") / 100.0);
+        int rgb = m.get("color").rgb();
+
+        Matrix3x2fStack st = ctx.getMatrices();
+        st.pushMatrix();
+        st.translate(px, py);
+        st.scale(scale, scale);
+        int i = 0;
+        for (Map.Entry<Item, Float> en : active.entrySet()) {
+            int x = i * 22;
+            ctx.drawItem(new ItemStack(en.getKey()), x, 0);
+            ctx.fill(x, 18, x + 16, 21, Gfx.argb(160, 0x000000));
+            ctx.fill(x, 18, x + (int) (16 * (1f - en.getValue())), 21, Gfx.argb(255, rgb));
+            i++;
         }
         st.popMatrix();
     }

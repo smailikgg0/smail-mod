@@ -37,7 +37,27 @@ public final class ModuleManager {
             .add(Setting.num("offsetY", "Y offset", 14, -100, 100, 1))
             .add(Setting.num("scale", "Size", 1.0, 0.5, 3.0, 0.1))
             .add(Setting.num("opacity", "Opacity %", 70, 0, 100, 1))
-            .add(Setting.color("color", "Bar color", 1)));
+            .add(Setting.color("color", "Bar color", 4)));
+
+    public static final Module ARMOR = register(new Module("armorhud", "Armor HUD", Category.HUD, false)
+            .add(Setting.bool("vertical", "Vertical layout", true))
+            .add(Setting.bool("durability", "Show durability %", true))
+            .add(Setting.num("posX", "X position %", 99, 0, 100, 1))
+            .add(Setting.num("posY", "Y position %", 50, 0, 100, 1))
+            .add(Setting.num("scale", "Size", 1.0, 0.5, 2.5, 0.1)));
+
+    public static final Module EFFECTS = register(new Module("effectshud", "Effects HUD", Category.HUD, false)
+            .add(Setting.bool("timer", "Show time left", true))
+            .add(Setting.num("posX", "X position %", 1, 0, 100, 1))
+            .add(Setting.num("posY", "Y position %", 35, 0, 100, 1))
+            .add(Setting.num("scale", "Text size", 1.0, 0.5, 2.5, 0.1))
+            .add(Setting.num("opacity", "Background %", 30, 0, 100, 1)));
+
+    public static final Module COOLDOWNS = register(new Module("cooldownshud", "Cooldowns HUD", Category.HUD, false)
+            .add(Setting.num("posX", "X position %", 50, 0, 100, 1))
+            .add(Setting.num("posY", "Y position %", 70, 0, 100, 1))
+            .add(Setting.num("scale", "Size", 1.0, 0.5, 2.5, 0.1))
+            .add(Setting.color("color", "Bar color", 4)));
 
     public static final Module STREAMER = register(new Module("streamer", "Streamer Mode", Category.MISC, false)
             .add(Setting.bool("hideName", "Hide nickname", true))
