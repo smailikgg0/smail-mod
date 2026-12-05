@@ -19,34 +19,3 @@ jobs:
         with:
           name: smailmod-jar
           path: build/libs/smailmod-*[0-9].jar
-      - name: Dump Minecraft info (for development)
-        if: always()
-        run: |
-          JAR=$(find ~/.gradle -path '*minecraftMaven/net/minecraft/minecraft-merged/*' -name '*.jar' | head -1)
-          echo "Using: $JAR" > signatures.txt
-          if [ -n "$JAR" ]; then
-            mkdir x && unzip -q "$JAR" 'net/minecraft/client/*' -d x
-            grep -rl -i 'floatingItem' x > floating_refs.txt || true
-            grep -rl 'BoatEntity' x/net/minecraft/client > boat_refs.txt || true
-            javap -p -c -cp "$JAR" net.minecraft.client.render.item.HeldItemRenderer > bytecode_helditem.txt 2>&1 || true
-            javap -p -c -cp "$JAR" net.minecraft.client.render.GameRenderer > bytecode_gamerenderer.txt 2>&1 || true
-            for f in $(cat floating_refs.txt); do
-              c=$(echo "$f" | sed 's#^x/##; s#\.class$##; s#/#.#g')
-              echo "######## $c" >> floating_bytecode.txt
-              javap -p -c -cp "$JAR" "$c" >> floating_bytecode.txt 2>&1 || true
-            done
-          fi
-          if [ -n "$JAR" ]; then javap -p -cp "$JAR" net.minecraft.client.gui.DrawContext net.minecraft.entity.player.ItemCooldownManager net.minecraft.entity.effect.StatusEffectInstance net.minecraft.client.gui.PlayerSkinDrawer > api_signatures.txt 2>&1 || true; fi
-          ls -la >> signatures.txt
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: signatures
-          path: |
-            signatures.txt
-            api_signatures.txt
-            floating_refs.txt
-            boat_refs.txt
-            bytecode_helditem.txt
-            bytecode_gamerenderer.txt
-            floating_bytecode.txt

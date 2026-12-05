@@ -1,6 +1,11 @@
 package com.smailmod.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.smailmod.core.ModuleManager;
 import com.smailmod.visual.Visuals;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.util.math.MatrixStack;
@@ -29,4 +34,27 @@ public abstract class InGameOverlayRendererMixin {
 
     @Inject(method = B, at = @At("RETURN"), require = 0)
     private static void smail$fireTailB(MatrixStack m, VertexConsumerProvider v, Sprite s, CallbackInfo ci) { Visuals.fireEnd(m); }
+
+    /** Small Totem Pop: scales the floating totem (the game scales it by 0.8 inside renderFloatingItem). */
+    @WrapOperation(method = "renderFloatingItem(Lnet/minecraft/client/util/math/MatrixStack;FLnet/minecraft/client/render/command/OrderedRenderCommandQueue;)V",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/util/math/MatrixStack;scale(FFF)V"))
+    private void smail$totemScale(MatrixStack matrices, float x, float y, float z, Operation<Void> original) {
+        if (ModuleManager.TOTEM.enabled) {
+            float k = (float) (ModuleManager.TOTEM.num("size") / 100.0);
+            Visuals.hit("totem-size");
+            original.call(matrices, x * k, y * k, z * k);
+        } else {
+            original.call(matrices, x, y, z);
+        }
+    }
+
+    /** Fog Controls: optionally removes the blue underwater screen overlay. */
+    @WrapMethod(method = "renderUnderwaterOverlay(Lnet/minecraft/client/MinecraftClient;Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumerProvider;)V")
+    private static void smail$underwater(MinecraftClient client, MatrixStack matrices, VertexConsumerProvider consumers, Operation<Void> original) {
+        if (ModuleManager.FOG.enabled && ModuleManager.FOG.on("overlay")) {
+            Visuals.hit("fog-overlay");
+            return;
+        }
+        original.call(client, matrices, consumers);
+    }
 }

@@ -88,10 +88,14 @@ public final class ModuleManager {
             .add(Setting.num("distance", "Terrain fog dist x", 1.0, 1.0, 4.0, 0.1))
             .add(Setting.bool("water", "No water fog", false))
             .add(Setting.bool("lava", "No lava fog", false))
-            .add(Setting.bool("snow", "No powder snow fog", false)));
+            .add(Setting.bool("snow", "No powder snow fog", false))
+            .add(Setting.bool("overlay", "No underwater overlay", false)));
+
+    public static final Module BOATMAP = register(new Module("boatmap", "Boat Map Visibility", Category.VISUALS, false));
 
     public static final Module TOTEM = register(new Module("totempop", "Small Totem Pop", Category.ANIMATIONS, false)
             .add(Setting.bool("animation", "Show pop animation", true))
+            .add(Setting.num("size", "Animation size %", 50, 10, 100, 5))
             .add(Setting.num("particles", "Particles %", 30, 0, 100, 5)));
 
     private static Module register(Module m) { ALL.add(m); return m; }

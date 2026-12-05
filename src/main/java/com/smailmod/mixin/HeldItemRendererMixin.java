@@ -1,6 +1,11 @@
 package com.smailmod.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.smailmod.core.ModuleManager;
+import net.minecraft.client.network.ClientPlayerEntity;
+import net.minecraft.item.Items;
+import org.spongepowered.asm.mixin.injection.At;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.smailmod.visual.Visuals;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
@@ -26,5 +31,21 @@ public abstract class HeldItemRendererMixin {
         } finally {
             if (pushed) matrices.pop();
         }
+    }
+
+    /**
+     * Boat Map Visibility: while paddling a boat the game lowers both hands (player.isRiding()),
+     * which hides a held map. With this module on, the hands are not lowered while a map is held.
+     */
+    @WrapOperation(method = "updateHeldItems()V",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/network/ClientPlayerEntity;isRiding()Z"))
+    private boolean smail$riding(ClientPlayerEntity player, Operation<Boolean> original) {
+        boolean riding = original.call(player);
+        if (riding && ModuleManager.BOATMAP.enabled
+                && (player.getMainHandStack().isOf(Items.FILLED_MAP) || player.getOffHandStack().isOf(Items.FILLED_MAP))) {
+            Visuals.hit("boatmap");
+            return false;
+        }
+        return riding;
     }
 }
