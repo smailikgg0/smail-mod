@@ -8,6 +8,7 @@ public final class ModuleManager {
 
     public static final Module PULSE = register(new Module("pulsebar", "Pulse Bar", Category.HUD, true)
             .add(Setting.bool("logo", "Logo", true))
+            .add(Setting.bool("brand", "Brand text (smailmod)", false))
             .add(Setting.bool("head", "Head", true))
             .add(Setting.bool("name", "Nickname", true))
             .add(Setting.bool("ping", "Ping", true))
@@ -33,8 +34,8 @@ public final class ModuleManager {
     public static final Module ATTACK = register(new Module("attackindicator", "Attack Indicator", Category.HUD, false)
             .add(Setting.bool("hideFull", "Hide when ready", true))
             .add(Setting.bool("percent", "Show percent", false))
-            .add(Setting.num("offsetX", "X offset", 0, -100, 100, 1))
-            .add(Setting.num("offsetY", "Y offset", 14, -100, 100, 1))
+            .add(Setting.num("offsetX", "X offset", 0, -300, 300, 1))
+            .add(Setting.num("offsetY", "Y offset", 14, -300, 300, 1))
             .add(Setting.num("scale", "Size", 1.0, 0.5, 3.0, 0.1))
             .add(Setting.num("opacity", "Opacity %", 70, 0, 100, 1))
             .add(Setting.color("color", "Bar color", 4)));
@@ -58,6 +59,29 @@ public final class ModuleManager {
             .add(Setting.num("posY", "Y position %", 70, 0, 100, 1))
             .add(Setting.num("scale", "Size", 1.0, 0.5, 2.5, 0.1))
             .add(Setting.color("color", "Bar color", 4)));
+
+    public static final Module ASPECT = register(new Module("aspectratio", "Aspect Ratio", Category.VISUALS, false)
+            .add(Setting.num("ratio", "Ratio (w/h)", 1.78, 0.8, 3.0, 0.01)));
+
+    public static final Module TIME = register(new Module("timechanger", "Time Changer", Category.WORLD, false)
+            .add(Setting.num("time", "Time of day", 6000, 0, 24000, 100)));
+
+    public static final String[] PARTICLE_STYLES = {"End Rod", "Flame", "Soul Fire", "Glow", "Electric Spark", "Happy Villager", "Crit", "Enchanted Hit"};
+    public static final String[] WORLD_STYLES = {"Snow", "Ash", "White Ash", "Cherry Leaves", "End Rod", "Glow"};
+
+    public static final Module JUMP = register(new Module("jumpcircles", "Jump Circles", Category.ANIMATIONS, false)
+            .add(Setting.choice("style", "Style", 0, PARTICLE_STYLES))
+            .add(Setting.num("radius", "Radius", 1.2, 0.5, 3.0, 0.1))
+            .add(Setting.num("count", "Particles", 24, 8, 64, 2)));
+
+    public static final Module TRAILS = register(new Module("trails", "Trails", Category.ANIMATIONS, false)
+            .add(Setting.choice("style", "Style", 3, PARTICLE_STYLES))
+            .add(Setting.num("density", "Density", 2, 1, 6, 1)));
+
+    public static final Module WORLDPART = register(new Module("worldparticles", "World Particles", Category.WORLD, false)
+            .add(Setting.choice("style", "Style", 0, WORLD_STYLES))
+            .add(Setting.num("density", "Density", 3, 1, 10, 1))
+            .add(Setting.num("radius", "Radius", 12, 4, 24, 1)));
 
     public static final Module STREAMER = register(new Module("streamer", "Streamer Mode", Category.MISC, false)
             .add(Setting.bool("hideName", "Hide nickname", true))

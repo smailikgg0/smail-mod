@@ -4,7 +4,9 @@ import com.smailmod.core.ModuleManager;
 import com.smailmod.visual.Visuals;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.GameRenderer;
+import org.joml.Matrix4f;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.entity.LivingEntity;
@@ -33,5 +35,21 @@ public abstract class GameRendererMixin {
             return;
         }
         original.call(stack);
+    }
+
+    /** Aspect Ratio: rescales the horizontal part of the world projection matrix. */
+    @WrapMethod(method = "getBasicProjectionMatrix(F)Lorg/joml/Matrix4f;")
+    private Matrix4f smail$aspect(float fov, Operation<Matrix4f> original) {
+        Matrix4f m = original.call(fov);
+        if (ModuleManager.ASPECT.enabled) {
+            var w = MinecraftClient.getInstance().getWindow();
+            float real = (float) w.getFramebufferWidth() / (float) Math.max(1, w.getFramebufferHeight());
+            float wanted = (float) ModuleManager.ASPECT.num("ratio");
+            if (wanted > 0.01f) {
+                Visuals.hit("aspect");
+                m.m00(m.m00() * real / wanted);
+            }
+        }
+        return m;
     }
 }

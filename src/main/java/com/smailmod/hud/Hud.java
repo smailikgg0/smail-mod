@@ -27,6 +27,8 @@ import java.util.Locale;
 
 public final class Hud {
     private static final Identifier LOGO = Identifier.of(SmailMod.ID, "textures/gui/logo.png");
+    /** Last drawn bounds {x, y, w, h} of every HUD element (used by the HUD editor). */
+    public static final java.util.Map<String, int[]> LAST = new java.util.HashMap<>();
     private static float pulseAnim, infoAnim;
     private static long lastNs = System.nanoTime();
 
@@ -87,7 +89,13 @@ public final class Hud {
                 ls.popMatrix();
             });
         }
-        boolean head = m.on("head") && entry != null, nm = m.on("name");
+        boolean brand = m.on("brand");
+        if (brand) {
+            String brandText = "smailmod";
+            widths.add(tr.getWidth(brandText));
+            segs.add((c, t, x, col, al) -> c.drawText(t, brandText, x, 6, col, false));
+        }
+        boolean head = !brand && m.on("head") && entry != null, nm = !brand && m.on("name");
         if (head || nm) {
             int w = (head ? 12 : 0) + (head && nm ? 4 : 0) + (nm ? tr.getWidth(name) : 0);
             widths.add(w);
@@ -123,6 +131,7 @@ public final class Hud {
         int sx = ctx.getScaledWindowWidth(), sy = ctx.getScaledWindowHeight();
         int px = (int) ((sx - w * scale) * m.num("posX") / 100.0);
         int py = (int) ((sy - h * scale) * m.num("posY") / 100.0);
+        LAST.put("pulsebar", new int[]{px, py, (int) (w * scale), (int) (h * scale)});
 
         Matrix3x2fStack st = ctx.getMatrices();
         st.pushMatrix();
@@ -170,6 +179,7 @@ public final class Hud {
         float scale = (float) m.num("scale");
         int px = (int) ((ctx.getScaledWindowWidth() - (w + 4) * scale) * m.num("posX") / 100.0);
         int py = (int) ((ctx.getScaledWindowHeight() - h * scale) * m.num("posY") / 100.0);
+        LAST.put("infohud", new int[]{px, py, (int) ((w + 4) * scale), (int) (h * scale)});
 
         Matrix3x2fStack st = ctx.getMatrices();
         st.pushMatrix();
@@ -192,6 +202,7 @@ public final class Hud {
         float scale = (float) m.num("scale");
         int cx = ctx.getScaledWindowWidth() / 2 + (int) m.num("offsetX");
         int cy = ctx.getScaledWindowHeight() / 2 + (int) m.num("offsetY");
+        LAST.put("attackindicator", new int[]{cx - (int) (w * scale / 2), cy, (int) (w * scale), (int) (h * scale)});
         int a = (int) (m.num("opacity") / 100.0 * 255);
         int rgb = m.get("color").rgb();
 
@@ -229,6 +240,7 @@ public final class Hud {
         float scale = (float) m.num("scale");
         int px = (int) ((ctx.getScaledWindowWidth() - w * scale) * m.num("posX") / 100.0);
         int py = (int) ((ctx.getScaledWindowHeight() - h * scale) * m.num("posY") / 100.0);
+        LAST.put("armorhud", new int[]{px, py, (int) (w * scale), (int) (h * scale)});
 
         Matrix3x2fStack st = ctx.getMatrices();
         st.pushMatrix();
@@ -281,6 +293,7 @@ public final class Hud {
         float scale = (float) m.num("scale");
         int px = (int) ((ctx.getScaledWindowWidth() - (w + 4) * scale) * m.num("posX") / 100.0);
         int py = (int) ((ctx.getScaledWindowHeight() - h * scale) * m.num("posY") / 100.0);
+        LAST.put("effectshud", new int[]{px, py, (int) ((w + 4) * scale), (int) (h * scale)});
 
         Matrix3x2fStack st = ctx.getMatrices();
         st.pushMatrix();
@@ -312,6 +325,7 @@ public final class Hud {
         float scale = (float) m.num("scale");
         int px = (int) ((ctx.getScaledWindowWidth() - w * scale) * m.num("posX") / 100.0);
         int py = (int) ((ctx.getScaledWindowHeight() - h * scale) * m.num("posY") / 100.0);
+        LAST.put("cooldownshud", new int[]{px, py, (int) (w * scale), (int) (h * scale)});
         int rgb = m.get("color").rgb();
 
         Matrix3x2fStack st = ctx.getMatrices();

@@ -1,6 +1,9 @@
 package com.smailmod;
 
 import com.smailmod.core.ConfigManager;
+import com.smailmod.core.ModuleManager;
+import com.smailmod.visual.Effects;
+import com.smailmod.visual.Visuals;
 import com.smailmod.gui.SmailScreen;
 import com.smailmod.hud.Hud;
 import net.fabricmc.api.ClientModInitializer;
@@ -23,6 +26,14 @@ public class SmailMod implements ClientModInitializer {
                 else if (mc.currentScreen == null && mc.player != null) mc.setScreen(new SmailScreen());
             }
             wasDown = down;
+
+            Effects.tick(mc);
+
+            // Time Changer: client-side visual time of day (the server time is not touched)
+            if (ModuleManager.TIME.enabled && mc.world != null) {
+                Visuals.hit("timechanger");
+                mc.world.setTime(mc.world.getTime(), (long) ModuleManager.TIME.num("time"), false);
+            }
         });
     }
 }

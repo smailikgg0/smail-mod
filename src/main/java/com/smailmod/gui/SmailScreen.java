@@ -2,6 +2,7 @@ package com.smailmod.gui;
 
 import com.smailmod.core.*;
 import com.smailmod.core.Module;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -13,7 +14,7 @@ import java.util.List;
 public class SmailScreen extends Screen {
     private static Category cat = Category.HUD;
     private static Module sel;
-    private static final int W = 380, H = 190;
+    private static final int W = 380, H = 230;
     private static final int ACCENT = 0xFFFFD23F; // yellow
     private int left, top;
 
@@ -54,7 +55,7 @@ public class SmailScreen extends Screen {
                     addDrawableChild(new NumSlider(x, yy, 98, s));
                 } else {
                     addDrawableChild(ButtonWidget.builder(Text.literal(s.label + ": " + s.display()), b -> {
-                        if (s.type == Setting.Type.BOOL) s.toggle(); else s.nextColor();
+                        if (s.type == Setting.Type.BOOL) s.toggle(); else s.next();
                         b.setMessage(Text.literal(s.label + ": " + s.display()));
                     }).dimensions(x, yy, 98, 16).build());
                 }
@@ -72,6 +73,9 @@ public class SmailScreen extends Screen {
         addDrawableChild(ButtonWidget.builder(Text.literal("Reset"), b -> {
             ConfigManager.resetCurrent(); rebuild();
         }).dimensions(left + 174, by, 50, 16).build());
+        addDrawableChild(ButtonWidget.builder(Text.literal("Move HUD"), b ->
+                MinecraftClient.getInstance().setScreen(new HudEditScreen(this))
+        ).dimensions(left + 228, by, 70, 16).build());
     }
 
     private void rebuild() { clearChildren(); init(); }

@@ -47,7 +47,13 @@ jobs:
               net.minecraft.client.gui.hud.InGameHud \
               net.minecraft.client.gui.DrawContext \
               net.minecraft.client.render.entity.state.LivingEntityRenderState \
-              net.minecraft.client.render.entity.state.EntityRenderState > api_signatures.txt 2>&1 || true
+              net.minecraft.client.render.entity.state.EntityRenderState \
+              net.minecraft.client.texture.NativeImageBackedTexture \
+              net.minecraft.client.texture.NativeImage \
+              net.minecraft.client.network.PlayerListEntry \
+              net.minecraft.client.gui.screen.option.ControlsOptionsScreen \
+              net.minecraft.client.option.KeyBinding > api_signatures.txt 2>&1 || true
+            javap -p -c -cp "$JAR" net.minecraft.client.render.OverlayTexture > bytecode_overlay.txt 2>&1 || true
           fi
           ls -la >> signatures.txt
       - uses: actions/upload-artifact@v4
@@ -58,3 +64,4 @@ jobs:
             signatures.txt
             api_signatures.txt
             all_client_classes.txt
+            bytecode_overlay.txt
