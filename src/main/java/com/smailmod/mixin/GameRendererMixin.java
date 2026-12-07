@@ -6,6 +6,7 @@ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.GameRenderer;
+import net.minecraft.client.util.math.MatrixStack;
 import org.joml.Matrix4f;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -51,5 +52,25 @@ public abstract class GameRendererMixin {
             }
         }
         return m;
+    }
+
+    /** Render Tweaks: no camera tilt when taking damage. */
+    @WrapMethod(method = "tiltViewWhenHurt(Lnet/minecraft/client/util/math/MatrixStack;F)V")
+    private void smail$hurtTilt(MatrixStack matrices, float tickProgress, Operation<Void> original) {
+        if (ModuleManager.TWEAKS.enabled && ModuleManager.TWEAKS.on("noHurtTilt")) {
+            Visuals.hit("no-hurt-tilt");
+            return;
+        }
+        original.call(matrices, tickProgress);
+    }
+
+    /** Render Tweaks: no view bobbing while walking. */
+    @WrapMethod(method = "bobView(Lnet/minecraft/client/util/math/MatrixStack;F)V")
+    private void smail$bob(MatrixStack matrices, float tickProgress, Operation<Void> original) {
+        if (ModuleManager.TWEAKS.enabled && ModuleManager.TWEAKS.on("noBob")) {
+            Visuals.hit("no-bob");
+            return;
+        }
+        original.call(matrices, tickProgress);
     }
 }

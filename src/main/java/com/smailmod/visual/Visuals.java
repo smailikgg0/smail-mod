@@ -46,12 +46,13 @@ public final class Visuals {
      * Returns true if a matrix push was made (caller must pop it afterwards).
      */
     public static boolean heldBegin(AbstractClientPlayerEntity player, Hand hand, ItemStack stack, MatrixStack m) {
-        if (stack == null || stack.isEmpty()) return false;
-        boolean shield = stack.isOf(Items.SHIELD);
+        boolean empty = stack == null || stack.isEmpty();
+        boolean shield = !empty && stack.isOf(Items.SHIELD);
         boolean hide = ModuleManager.RIPTIDEFIX.enabled && shield && player.isUsingRiptide();
         boolean low = ModuleManager.LOWSHIELD.enabled && shield;
-        boolean scale = ModuleManager.ITEMSCALE.enabled && !stack.isOf(Items.FILLED_MAP);
-        if (!hide && !low && !scale) return false;
+        boolean scale = ModuleManager.ITEMSCALE.enabled && !empty && !stack.isOf(Items.FILLED_MAP);
+        boolean custom = ModuleManager.HAND.enabled;
+        if (!hide && !low && !scale && !custom) return false;
 
         m.push();
         if (hide) {
@@ -60,22 +61,44 @@ public final class Visuals {
             m.translate(0.0, -3.0, 0.0);
             return true;
         }
+        Arm arm = hand == Hand.MAIN_HAND ? player.getMainArm() : player.getMainArm().getOpposite();
+        double side = arm == Arm.RIGHT ? 1.0 : -1.0;
+        if (custom) {
+            Module h = ModuleManager.HAND;
+            hit("customhand");
+            m.translate(side * h.num("offX"), h.num("offY"), h.num("offZ"));
+            scaleAbout(m, side, (float) h.num("scale"));
+        }
         if (low) {
             hit("lowshield");
             m.translate(0.0, -ModuleManager.LOWSHIELD.num("drop"), 0.0);
         }
         if (scale) {
             hit("itemscale");
-            float s = (float) ModuleManager.ITEMSCALE.num("scale");
-            Arm arm = hand == Hand.MAIN_HAND ? player.getMainArm() : player.getMainArm().getOpposite();
-            double side = arm == Arm.RIGHT ? 1.0 : -1.0;
-            // Scale around the point where vanilla places the held item.
-            double px = side * 0.56, py = -0.52, pz = -0.72;
-            m.translate(px, py, pz);
-            m.scale(s, s, s);
-            m.translate(-px, -py, -pz);
+            scaleAbout(m, side, (float) ModuleManager.ITEMSCALE.num("scale"));
         }
         return true;
+    }
+
+    /** Scales around the point where vanilla places the held item/arm. */
+    private static void scaleAbout(MatrixStack m, double side, float s) {
+        if (s == 1.0f) return;
+        double px = side * 0.56, py = -0.52, pz = -0.72;
+        m.translate(px, py, pz);
+        m.scale(s, s, s);
+        m.translate(-px, -py, -pz);
+    }
+
+    // ---------- World Customizer ----------
+    public static void tintFog(org.joml.Vector4f c) {
+        Module m = ModuleManager.WORLDCUSTOM;
+        if (!m.enabled || c == null) return;
+        hit("worldcustomizer");
+        float k = (float) (m.num("strength") / 100.0);
+        int rgb = m.get("color").rgb();
+        c.x = c.x * (1 - k) + ((rgb >> 16) & 255) / 255f * k;
+        c.y = c.y * (1 - k) + ((rgb >> 8) & 255) / 255f * k;
+        c.z = c.z * (1 - k) + (rgb & 255) / 255f * k;
     }
 
     // ---------- Hit Color ----------

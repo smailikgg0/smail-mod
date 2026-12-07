@@ -5,6 +5,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.smailmod.core.Module;
 import com.smailmod.core.ModuleManager;
 import com.smailmod.visual.Visuals;
+import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.particle.ParticleEffect;
@@ -24,5 +25,17 @@ public abstract class ParticleManagerMixin {
             maxAge = Math.max(1, (int) Math.round(maxAge * factor));
         }
         original.call(entity, effect, maxAge);
+    }
+
+    /** Particles: randomly drops a share of all particles (also helps performance). */
+    @WrapMethod(method = "addParticle(Lnet/minecraft/particle/ParticleEffect;DDDDDD)Lnet/minecraft/client/particle/Particle;")
+    private Particle smail$density(ParticleEffect effect, double x, double y, double z,
+                                   double vx, double vy, double vz, Operation<Particle> original) {
+        Module m = ModuleManager.PARTICLES;
+        if (m.enabled && Math.random() * 100.0 >= m.num("density")) {
+            Visuals.hit("particles");
+            return null;
+        }
+        return original.call(effect, x, y, z, vx, vy, vz);
     }
 }

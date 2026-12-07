@@ -97,6 +97,23 @@ public final class ModuleManager {
     public static final Module MENU = register(new Module("menu", "Menu", Category.INTERFACE, true)
             .add(Setting.key("key", "Menu key", 344)));
 
+    public static final Module HAND = register(new Module("customhand", "Custom Hand", Category.ANIMATIONS, false)
+            .add(Setting.num("scale", "Hand scale", 1.0, 0.3, 1.5, 0.05))
+            .add(Setting.num("offX", "Offset X", 0.0, -0.5, 0.5, 0.05))
+            .add(Setting.num("offY", "Offset Y", 0.0, -0.5, 0.5, 0.05))
+            .add(Setting.num("offZ", "Offset Z", 0.0, -0.5, 0.5, 0.05)));
+
+    public static final Module TWEAKS = register(new Module("rendertweaks", "Render Tweaks", Category.ANIMATIONS, false)
+            .add(Setting.bool("noHurtTilt", "No hurt camera tilt", true))
+            .add(Setting.bool("noBob", "No view bobbing", false)));
+
+    public static final Module WORLDCUSTOM = register(new Module("worldcustomizer", "World Customizer", Category.WORLD, false)
+            .add(Setting.color("color", "Sky/fog tint", 2))
+            .add(Setting.num("strength", "Tint strength %", 30, 0, 100, 5)));
+
+    public static final Module PARTICLES = register(new Module("particles", "Particles", Category.WORLD, false)
+            .add(Setting.num("density", "Particle density %", 50, 10, 100, 10)));
+
     public static final Module STREAMER = register(new Module("streamer", "Streamer Mode", Category.MISC, false)
             .add(Setting.bool("hideName", "Hide nickname", true))
             .add(Setting.bool("hideCoords", "Hide coordinates", true)));
