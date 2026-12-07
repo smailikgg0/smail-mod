@@ -3,6 +3,8 @@ package com.smailmod.visual;
 import com.smailmod.core.ModuleManager;
 import com.smailmod.core.Module;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
+import net.minecraft.client.texture.NativeImage;
+import net.minecraft.client.texture.NativeImageBackedTexture;
 import net.minecraft.client.render.fog.FogData;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.ItemStack;
@@ -74,6 +76,29 @@ public final class Visuals {
             m.translate(-px, -py, -pz);
         }
         return true;
+    }
+
+    // ---------- Hit Color ----------
+    /** The 16x16 entity overlay texture (set by OverlayTextureMixin); rows 0-7 are the red "hurt" tint. */
+    public static NativeImageBackedTexture overlayTexture;
+    private static int lastHitKey = Integer.MIN_VALUE;
+
+    public static void hitColorTick() {
+        Module m = ModuleManager.HITCOLOR;
+        int key = m.enabled ? ((int) m.get("color").value * 1000 + (int) m.num("opacity")) : -1;
+        if (key == lastHitKey || overlayTexture == null) return;
+        lastHitKey = key;
+        NativeImage img = overlayTexture.getImage();
+        if (img == null) return;
+        int argb = -1291911168; // vanilla: semi-transparent red
+        if (m.enabled) {
+            int a = (int) (m.num("opacity") / 100.0 * 255);
+            argb = (a << 24) | m.get("color").rgb();
+            hit("hitcolor");
+        }
+        for (int y = 0; y < 8; y++)
+            for (int x = 0; x < 16; x++) img.setColorArgb(x, y, argb);
+        overlayTexture.upload();
     }
 
     // ---------- Fog ----------

@@ -6,6 +6,9 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
 
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -20,7 +23,23 @@ public final class Effects {
             ParticleTypes.CHERRY_LEAVES, ParticleTypes.END_ROD, ParticleTypes.GLOW
     };
 
+    private static final SoundEvent[] SOUNDS = {
+            SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP, SoundEvents.ENTITY_PLAYER_LEVELUP,
+            SoundEvents.ENTITY_PLAYER_ATTACK_CRIT, SoundEvents.ENTITY_ARROW_HIT_PLAYER,
+            SoundEvents.ENTITY_ITEM_PICKUP, SoundEvents.BLOCK_ANVIL_LAND
+    };
+
     private static boolean wasOnGround = true;
+
+    /** Hit Sound: an extra sound that only you hear when you attack an entity. */
+    public static void hitSound() {
+        Module m = ModuleManager.HITSOUND;
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (!m.enabled || mc.world == null) return;
+        Visuals.hit("hitsound");
+        SoundEvent s = SOUNDS[m.get("sound").index() % SOUNDS.length];
+        mc.world.playSoundClient(s, SoundCategory.PLAYERS, (float) (m.num("volume") / 100.0), (float) m.num("pitch"));
+    }
 
     public static void tick(MinecraftClient mc) {
         if (mc.world == null || mc.player == null || mc.currentScreen != null) return;

@@ -12,6 +12,7 @@
     "LavaFogMixin",
     "PowderSnowFogMixin",
     "ParticleManagerMixin",
+    "OverlayTextureMixin",
     "HeldItemRendererMixin",
     "InGameOverlayRendererMixin"
   ],

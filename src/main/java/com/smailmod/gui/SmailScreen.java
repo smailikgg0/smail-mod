@@ -6,6 +6,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.gui.widget.SliderWidget;
 import net.minecraft.text.Text;
 
@@ -16,7 +17,12 @@ public class SmailScreen extends Screen {
     private static Module sel;
     private static final int W = 380, H = 230;
     private static final int ACCENT = 0xFFFFD23F; // yellow
+    private static Setting listening;
+    private static boolean suppress;
     private int left, top;
+
+    public static boolean isListening() { return listening != null; }
+    public static boolean consumeSuppress() { boolean s = suppress; suppress = false; return s; }
 
     public SmailScreen() { super(Text.literal("Smail Mod")); }
 
@@ -53,6 +59,12 @@ public class SmailScreen extends Screen {
                 int x = left + 174 + col * 100, yy = top + 44 + row * 18;
                 if (s.type == Setting.Type.NUMBER) {
                     addDrawableChild(new NumSlider(x, yy, 98, s));
+                } else if (s.type == Setting.Type.KEY) {
+                    addDrawableChild(ButtonWidget.builder(Text.literal(listening == s
+                            ? s.label + ": press a key..." : s.label + ": " + s.display()), b -> {
+                        listening = s;
+                        rebuild();
+                    }).dimensions(x, yy, 98, 16).build());
                 } else {
                     addDrawableChild(ButtonWidget.builder(Text.literal(s.label + ": " + s.display()), b -> {
                         if (s.type == Setting.Type.BOOL) s.toggle(); else s.next();
@@ -103,7 +115,23 @@ public class SmailScreen extends Screen {
     }
 
     @Override
+    public boolean keyPressed(KeyInput input) {
+        if (listening != null) {
+            if (input.key() != 256) { // ESC cancels
+                listening.value = input.key();
+                ConfigManager.save();
+            }
+            listening = null;
+            suppress = true;
+            rebuild();
+            return true;
+        }
+        return super.keyPressed(input);
+    }
+
+    @Override
     public void close() {
+        listening = null;
         ConfigManager.save();
         super.close();
     }

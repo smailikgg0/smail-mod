@@ -83,6 +83,20 @@ public final class ModuleManager {
             .add(Setting.num("density", "Density", 3, 1, 10, 1))
             .add(Setting.num("radius", "Radius", 12, 4, 24, 1)));
 
+    public static final String[] HIT_SOUNDS = {"Orb Pickup", "Level Up", "Crit", "Arrow Hit", "Item Pickup", "Anvil"};
+
+    public static final Module HITCOLOR = register(new Module("hitcolor", "Hit Color", Category.ANIMATIONS, false)
+            .add(Setting.color("color", "Color", 4))
+            .add(Setting.num("opacity", "Opacity %", 70, 10, 100, 5)));
+
+    public static final Module HITSOUND = register(new Module("hitsound", "Hit Sound", Category.ANIMATIONS, false)
+            .add(Setting.choice("sound", "Sound", 0, HIT_SOUNDS))
+            .add(Setting.num("volume", "Volume %", 50, 0, 100, 5))
+            .add(Setting.num("pitch", "Pitch", 1.0, 0.5, 2.0, 0.05)));
+
+    public static final Module MENU = register(new Module("menu", "Menu", Category.INTERFACE, true)
+            .add(Setting.key("key", "Menu key", 344)));
+
     public static final Module STREAMER = register(new Module("streamer", "Streamer Mode", Category.MISC, false)
             .add(Setting.bool("hideName", "Hide nickname", true))
             .add(Setting.bool("hideCoords", "Hide coordinates", true)));
