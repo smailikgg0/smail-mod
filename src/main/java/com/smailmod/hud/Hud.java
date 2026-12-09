@@ -14,12 +14,17 @@ import net.minecraft.client.render.RenderTickCounter;
 import net.minecraft.util.Identifier;
 import org.joml.Matrix3x2fStack;
 
+import com.smailmod.core.Category;
+import net.minecraft.item.Items;
+import org.lwjgl.glfw.GLFW;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.List;
@@ -57,6 +62,11 @@ public final class Hud {
         if (ModuleManager.ARMOR.enabled) renderArmor(ctx, mc, ModuleManager.ARMOR);
         if (ModuleManager.EFFECTS.enabled) renderEffects(ctx, mc, ModuleManager.EFFECTS);
         if (ModuleManager.COOLDOWNS.enabled) renderCooldowns(ctx, mc, ModuleManager.COOLDOWNS);
+        if (ModuleManager.WATERMARK.enabled) renderWatermark(ctx, mc, ModuleManager.WATERMARK);
+        if (ModuleManager.FUNCLIST.enabled) renderFuncList(ctx, mc, ModuleManager.FUNCLIST);
+        if (ModuleManager.KEYSTROKES.enabled) renderKeystrokes(ctx, mc, ModuleManager.KEYSTROKES);
+        if (ModuleManager.SHIELD.enabled) renderShield(ctx, mc, ModuleManager.SHIELD);
+        Notifications.render(ctx, mc);
     }
 
     // ---------- PulseVisuals-style bar ----------
@@ -340,6 +350,153 @@ public final class Hud {
             ctx.fill(x, 18, x + (int) (16 * (1f - en.getValue())), 21, Gfx.argb(255, rgb));
             i++;
         }
+        st.popMatrix();
+    }
+
+    // ---------- Watermark ----------
+    private static void renderWatermark(DrawContext ctx, MinecraftClient mc, Module m) {
+        TextRenderer tr = mc.textRenderer;
+        String text = "Smail Mod Pro" + (m.on("fps") ? "  |  " + mc.getCurrentFps() + " FPS" : "");
+        int w = tr.getWidth(text) + 12, h = 16;
+        float scale = (float) m.num("scale");
+        int px = (int) ((ctx.getScaledWindowWidth() - w * scale) * m.num("posX") / 100.0);
+        int py = (int) ((ctx.getScaledWindowHeight() - h * scale) * m.num("posY") / 100.0);
+        LAST.put("watermark", new int[]{px, py, (int) (w * scale), (int) (h * scale)});
+
+        Matrix3x2fStack st = ctx.getMatrices();
+        st.pushMatrix();
+        st.translate(px, py);
+        st.scale(scale, scale);
+        Gfx.rounded(ctx, 0, 0, w, h, 4, Gfx.argb((int) (m.num("opacity") / 100.0 * 255), 0x0B0B12), Gfx.argb(70, 0xFFFFFF));
+        ctx.drawText(tr, text, 6, 4, Gfx.argb(255, m.get("color").rgb()), false);
+        st.popMatrix();
+    }
+
+    // ---------- Function list (enabled modules) ----------
+    private static void renderFuncList(DrawContext ctx, MinecraftClient mc, Module m) {
+        TextRenderer tr = mc.textRenderer;
+        List<String> names = new ArrayList<>();
+        for (Module mod : ModuleManager.ALL) {
+            if (!mod.enabled || mod == ModuleManager.MENU) continue;
+            if (!m.on("includeHud") && mod.category == Category.HUD) continue;
+            names.add(mod.name);
+        }
+        if (names.isEmpty()) return;
+        names.sort((a, b) -> tr.getWidth(b) - tr.getWidth(a));
+
+        int w = tr.getWidth(names.get(0)) + 10, lh = 11, h = names.size() * lh;
+        float scale = (float) m.num("scale");
+        int px = (int) ((ctx.getScaledWindowWidth() - w * scale) * m.num("posX") / 100.0);
+        int py = (int) ((ctx.getScaledWindowHeight() - h * scale) * m.num("posY") / 100.0);
+        LAST.put("functionlist", new int[]{px, py, (int) (w * scale), (int) (h * scale)});
+
+        int bg = Gfx.argb((int) (m.num("opacity") / 100.0 * 255), 0x000000);
+        int text = Gfx.argb(255, m.get("color").rgb()), accent = Gfx.argb(255, m.get("accent").rgb());
+        Matrix3x2fStack st = ctx.getMatrices();
+        st.pushMatrix();
+        st.translate(px, py);
+        st.scale(scale, scale);
+        for (int i = 0; i < names.size(); i++) {
+            String n = names.get(i);
+            int y = i * lh;
+            int lw = tr.getWidth(n) + 10;
+            ctx.fill(w - lw, y, w, y + lh, bg);
+            ctx.fill(w - 2, y, w, y + lh, accent);
+            ctx.drawText(tr, n, w - lw + 3, y + 2, text, true);
+        }
+        st.popMatrix();
+    }
+
+    // ---------- Keystrokes ----------
+    private static final Deque<Long> CLICKS_L = new ArrayDeque<>(), CLICKS_R = new ArrayDeque<>();
+    private static boolean wasL, wasR;
+
+    private static int cps(Deque<Long> q) {
+        long now = System.currentTimeMillis();
+        while (!q.isEmpty() && now - q.peekFirst() > 1000) q.pollFirst();
+        return q.size();
+    }
+
+    private static void key(DrawContext ctx, TextRenderer tr, int x, int y, int w, int h, String label,
+                            boolean down, int bgA, int accent) {
+        Gfx.rounded(ctx, x, y, w, h, 3, down ? Gfx.argb(200, accent) : Gfx.argb(bgA, 0x0B0B12), Gfx.argb(70, 0xFFFFFF));
+        ctx.drawText(tr, label, x + (w - tr.getWidth(label)) / 2, y + (h - 8) / 2 + 1, down ? 0xFF000000 : 0xFFFFFFFF, false);
+    }
+
+    private static void renderKeystrokes(DrawContext ctx, MinecraftClient mc, Module m) {
+        TextRenderer tr = mc.textRenderer;
+        long win = mc.getWindow().getHandle();
+        boolean free = mc.currentScreen == null;
+        boolean w = free && GLFW.glfwGetKey(win, GLFW.GLFW_KEY_W) == GLFW.GLFW_PRESS;
+        boolean a = free && GLFW.glfwGetKey(win, GLFW.GLFW_KEY_A) == GLFW.GLFW_PRESS;
+        boolean s = free && GLFW.glfwGetKey(win, GLFW.GLFW_KEY_S) == GLFW.GLFW_PRESS;
+        boolean d = free && GLFW.glfwGetKey(win, GLFW.GLFW_KEY_D) == GLFW.GLFW_PRESS;
+        boolean sp = free && GLFW.glfwGetKey(win, GLFW.GLFW_KEY_SPACE) == GLFW.GLFW_PRESS;
+        boolean l = free && GLFW.glfwGetMouseButton(win, GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS;
+        boolean r = free && GLFW.glfwGetMouseButton(win, GLFW.GLFW_MOUSE_BUTTON_RIGHT) == GLFW.GLFW_PRESS;
+        if (l && !wasL) CLICKS_L.addLast(System.currentTimeMillis());
+        if (r && !wasR) CLICKS_R.addLast(System.currentTimeMillis());
+        wasL = l;
+        wasR = r;
+
+        boolean showCps = m.on("cps");
+        int bw = 58, bh = 74;
+        float scale = (float) m.num("scale");
+        int px = (int) ((ctx.getScaledWindowWidth() - bw * scale) * m.num("posX") / 100.0);
+        int py = (int) ((ctx.getScaledWindowHeight() - bh * scale) * m.num("posY") / 100.0);
+        LAST.put("keystrokes", new int[]{px, py, (int) (bw * scale), (int) (bh * scale)});
+
+        int bgA = (int) (m.num("opacity") / 100.0 * 255), accent = m.get("color").rgb();
+        Matrix3x2fStack st = ctx.getMatrices();
+        st.pushMatrix();
+        st.translate(px, py);
+        st.scale(scale, scale);
+        key(ctx, tr, 20, 0, 18, 18, "W", w, bgA, accent);
+        key(ctx, tr, 0, 20, 18, 18, "A", a, bgA, accent);
+        key(ctx, tr, 20, 20, 18, 18, "S", s, bgA, accent);
+        key(ctx, tr, 40, 20, 18, 18, "D", d, bgA, accent);
+        key(ctx, tr, 0, 40, 58, 14, "SPACE", sp, bgA, accent);
+        key(ctx, tr, 0, 56, 28, 18, showCps ? "L " + cps(CLICKS_L) : "LMB", l, bgA, accent);
+        key(ctx, tr, 30, 56, 28, 18, showCps ? "R " + cps(CLICKS_R) : "RMB", r, bgA, accent);
+        st.popMatrix();
+    }
+
+    // ---------- Shield status ----------
+    private static void renderShield(DrawContext ctx, MinecraftClient mc, Module m) {
+        boolean has = mc.player.getMainHandStack().isOf(Items.SHIELD) || mc.player.getOffHandStack().isOf(Items.SHIELD);
+        if (!has && m.on("hideNoShield")) return;
+
+        String text;
+        int rgb;
+        if (!has) {
+            text = "Shield: none";
+            rgb = 0xAAAAAA;
+        } else {
+            float cd = mc.player.getItemCooldownManager().getCooldownProgress(new ItemStack(Items.SHIELD), 0.0f);
+            if (cd > 0f) {
+                text = "Shield: cooldown " + (int) (cd * 100) + "%";
+                rgb = 0xFF5555;
+            } else if (mc.player.isBlocking()) {
+                text = "Shield: blocking";
+                rgb = 0xFFE24A;
+            } else {
+                text = "Shield: ready";
+                rgb = m.get("color").rgb();
+            }
+        }
+        TextRenderer tr = mc.textRenderer;
+        int w = tr.getWidth(text) + 12, h = 16;
+        float scale = (float) m.num("scale");
+        int px = (int) ((ctx.getScaledWindowWidth() - w * scale) * m.num("posX") / 100.0);
+        int py = (int) ((ctx.getScaledWindowHeight() - h * scale) * m.num("posY") / 100.0);
+        LAST.put("shieldstatus", new int[]{px, py, (int) (w * scale), (int) (h * scale)});
+
+        Matrix3x2fStack st = ctx.getMatrices();
+        st.pushMatrix();
+        st.translate(px, py);
+        st.scale(scale, scale);
+        Gfx.rounded(ctx, 0, 0, w, h, 4, Gfx.argb((int) (m.num("opacity") / 100.0 * 255), 0x0B0B12), Gfx.argb(70, 0xFFFFFF));
+        ctx.drawText(tr, text, 6, 4, Gfx.argb(255, rgb), false);
         st.popMatrix();
     }
 

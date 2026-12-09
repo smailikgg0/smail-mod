@@ -8,6 +8,8 @@ public class Module {
     public final Category category;
     public final boolean defEnabled;
     public boolean enabled;
+    /** GLFW key code that toggles this module (0 = not bound). */
+    public int bind;
     public final List<Setting> settings = new ArrayList<>();
 
     public Module(String id, String name, Category category, boolean defEnabled) {
@@ -26,6 +28,7 @@ public class Module {
 
     public void reset() {
         enabled = defEnabled;
+        bind = 0;
         settings.forEach(Setting::reset);
     }
 }

@@ -33,6 +33,10 @@ public class HudEditScreen extends Screen {
         els.add(new El(ModuleManager.ARMOR, "armorhud", "Armor HUD", 44, 72, false));
         els.add(new El(ModuleManager.EFFECTS, "effectshud", "Effects HUD", 90, 40, false));
         els.add(new El(ModuleManager.COOLDOWNS, "cooldownshud", "Cooldowns HUD", 66, 22, false));
+        els.add(new El(ModuleManager.WATERMARK, "watermark", "Watermark", 110, 16, false));
+        els.add(new El(ModuleManager.FUNCLIST, "functionlist", "Function List", 90, 60, false));
+        els.add(new El(ModuleManager.KEYSTROKES, "keystrokes", "Keystrokes", 58, 74, false));
+        els.add(new El(ModuleManager.SHIELD, "shieldstatus", "Shield Status", 90, 16, false));
         els.add(new El(ModuleManager.ATTACK, "attackindicator", "Attack Indicator", 30, 4, true));
     }
 

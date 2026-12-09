@@ -38,6 +38,7 @@ public final class ConfigManager {
                 if (!root.has(m.id)) continue;
                 JsonObject jm = root.getAsJsonObject(m.id);
                 if (jm.has("enabled")) m.enabled = jm.get("enabled").getAsBoolean();
+                if (jm.has("bind")) m.bind = jm.get("bind").getAsInt();
                 for (Setting s : m.settings)
                     if (jm.has(s.key)) s.setValue(jm.get(s.key).getAsDouble());
             }
@@ -53,6 +54,7 @@ public final class ConfigManager {
             for (Module m : ModuleManager.ALL) {
                 JsonObject jm = new JsonObject();
                 jm.addProperty("enabled", m.enabled);
+                jm.addProperty("bind", m.bind);
                 for (Setting s : m.settings) jm.addProperty(s.key, s.value);
                 root.add(m.id, jm);
             }

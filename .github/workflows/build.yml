@@ -25,35 +25,21 @@ jobs:
           JAR=$(find ~/.gradle -path '*minecraftMaven/net/minecraft/minecraft-merged/*' -name '*.jar' | head -1)
           echo "Using: $JAR" > signatures.txt
           if [ -n "$JAR" ]; then
-            unzip -Z1 "$JAR" | grep '^net/minecraft/client/' | grep -v '[$]' | sed 's/[.]class$//' > all_client_classes.txt || true
+            unzip -Z1 "$JAR" | grep '^net/minecraft/' | grep -v '[$]' | sed 's/[.]class$//' > all_classes.txt || true
             javap -p -cp "$JAR" \
-              net.minecraft.client.gui.screen.Screen \
-              net.minecraft.client.gui.Click \
-              net.minecraft.client.input.KeyInput \
-              net.minecraft.client.input.CharInput \
-              net.minecraft.client.input.MouseInput \
-              net.minecraft.client.gui.Element \
-              net.minecraft.client.Mouse \
-              net.minecraft.client.util.Window \
-              net.minecraft.client.world.ClientWorld \
-              net.minecraft.client.render.WorldRenderer \
-              net.minecraft.client.render.entity.LivingEntityRenderer \
-              net.minecraft.client.render.OverlayTexture \
-              net.minecraft.client.sound.SoundManager \
-              net.minecraft.client.network.ClientPlayNetworkHandler \
-              net.minecraft.client.particle.ParticleManager \
-              net.minecraft.client.render.Camera \
-              net.minecraft.client.render.GameRenderer \
-              net.minecraft.client.gui.hud.InGameHud \
-              net.minecraft.client.gui.DrawContext \
-              net.minecraft.client.render.entity.state.LivingEntityRenderState \
-              net.minecraft.client.render.entity.state.EntityRenderState \
-              net.minecraft.client.texture.NativeImageBackedTexture \
-              net.minecraft.client.texture.NativeImage \
-              net.minecraft.client.network.PlayerListEntry \
-              net.minecraft.client.gui.screen.option.ControlsOptionsScreen \
-              net.minecraft.client.option.KeyBinding > api_signatures.txt 2>&1 || true
-            javap -p -c -cp "$JAR" net.minecraft.client.render.OverlayTexture > bytecode_overlay.txt 2>&1 || true
+              net.minecraft.client.MinecraftClient \
+              net.minecraft.client.network.ClientPlayerEntity \
+              net.minecraft.client.network.ClientPlayerInteractionManager \
+              net.minecraft.client.input.Input \
+              net.minecraft.client.input.KeyboardInput \
+              net.minecraft.util.PlayerInput \
+              net.minecraft.client.option.GameOptions \
+              net.minecraft.client.option.Perspective \
+              net.minecraft.entity.player.PlayerEntity \
+              net.minecraft.entity.LivingEntity \
+              net.minecraft.entity.Entity \
+              net.minecraft.client.gui.screen.DeathScreen \
+              net.minecraft.client.render.Camera > api_signatures.txt 2>&1 || true
           fi
           ls -la >> signatures.txt
       - uses: actions/upload-artifact@v4
@@ -63,5 +49,4 @@ jobs:
           path: |
             signatures.txt
             api_signatures.txt
-            all_client_classes.txt
-            bytecode_overlay.txt
+            all_classes.txt

@@ -101,6 +101,21 @@ public final class Visuals {
         c.z = c.z * (1 - k) + (rgb & 255) / 255f * k;
     }
 
+    // ---------- Zoom ----------
+    private static float zoomCur = 1.0f;
+    private static long zoomLast = System.nanoTime();
+
+    /** Smoothed zoom multiplier (1 = no zoom). Called every frame by the FOV hook. */
+    public static float zoomFactor() {
+        long now = System.nanoTime();
+        float dt = Math.min(0.1f, (now - zoomLast) / 1e9f);
+        zoomLast = now;
+        float target = ModuleManager.ZOOM.enabled ? (float) ModuleManager.ZOOM.num("factor") : 1.0f;
+        zoomCur += (target - zoomCur) * Math.min(1f, dt * 12f);
+        if (zoomCur > 1.001f) hit("zoom");
+        return zoomCur;
+    }
+
     // ---------- Hit Color ----------
     /** The 16x16 entity overlay texture (set by OverlayTextureMixin); rows 0-7 are the red "hurt" tint. */
     public static NativeImageBackedTexture overlayTexture;

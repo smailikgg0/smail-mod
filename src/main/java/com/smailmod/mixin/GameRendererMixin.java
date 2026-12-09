@@ -5,6 +5,7 @@ import com.smailmod.visual.Visuals;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.util.math.MatrixStack;
 import org.joml.Matrix4f;
@@ -72,5 +73,13 @@ public abstract class GameRendererMixin {
             return;
         }
         original.call(matrices, tickProgress);
+    }
+
+    /** Zoom: divides the field of view by the (smoothed) zoom factor. */
+    @WrapMethod(method = "getFov(Lnet/minecraft/client/render/Camera;FZ)F")
+    private float smail$fov(Camera camera, float tickProgress, boolean changingFov, Operation<Float> original) {
+        float fov = original.call(camera, tickProgress, changingFov);
+        float z = Visuals.zoomFactor();
+        return z > 1.001f ? fov / z : fov;
     }
 }

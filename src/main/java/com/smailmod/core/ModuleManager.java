@@ -114,6 +114,61 @@ public final class ModuleManager {
     public static final Module PARTICLES = register(new Module("particles", "Particles", Category.WORLD, false)
             .add(Setting.num("density", "Particle density %", 50, 10, 100, 10)));
 
+    public static final Module WATERMARK = register(new Module("watermark", "Watermark", Category.HUD, false)
+            .add(Setting.bool("fps", "Show FPS", true))
+            .add(Setting.num("posX", "X position %", 1, 0, 100, 1))
+            .add(Setting.num("posY", "Y position %", 1, 0, 100, 1))
+            .add(Setting.num("scale", "Size", 1.0, 0.5, 2.5, 0.1))
+            .add(Setting.num("opacity", "Opacity %", 65, 0, 100, 1))
+            .add(Setting.color("color", "Text color", 4)));
+
+    public static final Module FUNCLIST = register(new Module("functionlist", "Function List", Category.HUD, false)
+            .add(Setting.bool("includeHud", "Include HUD modules", false))
+            .add(Setting.num("posX", "X position %", 99, 0, 100, 1))
+            .add(Setting.num("posY", "Y position %", 1, 0, 100, 1))
+            .add(Setting.num("scale", "Size", 1.0, 0.5, 2.5, 0.1))
+            .add(Setting.num("opacity", "Opacity %", 45, 0, 100, 1))
+            .add(Setting.color("color", "Text color", 0))
+            .add(Setting.color("accent", "Accent color", 4)));
+
+    public static final Module KEYSTROKES = register(new Module("keystrokes", "Keystrokes", Category.HUD, false)
+            .add(Setting.bool("cps", "Show CPS", true))
+            .add(Setting.num("posX", "X position %", 2, 0, 100, 1))
+            .add(Setting.num("posY", "Y position %", 70, 0, 100, 1))
+            .add(Setting.num("scale", "Size", 1.0, 0.5, 2.5, 0.1))
+            .add(Setting.num("opacity", "Opacity %", 55, 0, 100, 1))
+            .add(Setting.color("color", "Pressed color", 4)));
+
+    public static final Module SHIELD = register(new Module("shieldstatus", "Shield Status", Category.HUD, false)
+            .add(Setting.bool("hideNoShield", "Hide without shield", true))
+            .add(Setting.num("posX", "X position %", 50, 0, 100, 1))
+            .add(Setting.num("posY", "Y position %", 62, 0, 100, 1))
+            .add(Setting.num("scale", "Size", 1.0, 0.5, 2.5, 0.1))
+            .add(Setting.num("opacity", "Opacity %", 55, 0, 100, 1))
+            .add(Setting.color("color", "Ready color", 3)));
+
+    public static final Module NOTIFY = register(new Module("notifications", "Notifications", Category.INTERFACE, true)
+            .add(Setting.bool("toggle", "Module toggle messages", true))
+            .add(Setting.num("duration", "Duration (s)", 2.5, 1.0, 6.0, 0.5)));
+
+    public static final String[] CROSS_STYLES = {"Cross", "Dot", "Plus", "Circle"};
+
+    public static final Module ZOOM = register(new Module("zoom", "Zoom", Category.RENDER, false)
+            .add(Setting.num("factor", "Zoom factor", 4.0, 1.5, 10.0, 0.5))
+            .add(Setting.bool("hold", "Hold key to zoom", true)));
+
+    public static final Module CROSSHAIR = register(new Module("crosshair", "Crosshair", Category.RENDER, false)
+            .add(Setting.choice("style", "Style", 0, CROSS_STYLES))
+            .add(Setting.num("size", "Arm length", 4, 1, 14, 1))
+            .add(Setting.num("gap", "Gap", 2, 0, 10, 1))
+            .add(Setting.num("thickness", "Thickness", 1, 1, 4, 1))
+            .add(Setting.num("opacity", "Opacity %", 100, 10, 100, 5))
+            .add(Setting.bool("outline", "Outline", true))
+            .add(Setting.color("color", "Color", 0)));
+
+    public static final Module THIRDPERSON = register(new Module("thirdperson", "Third Person", Category.RENDER, false)
+            .add(Setting.num("distance", "Camera distance", 4.0, 1.0, 12.0, 0.5)));
+
     public static final Module STREAMER = register(new Module("streamer", "Streamer Mode", Category.MISC, false)
             .add(Setting.bool("hideName", "Hide nickname", true))
             .add(Setting.bool("hideCoords", "Hide coordinates", true)));

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "smailmod",
   "version": "${version}",
-  "name": "Smail Mod",
+  "name": "Smail Mod Pro",
   "description": "Client utility mod: PulseVisuals-style HUD, FPS/XYZ info, profiles and settings menu.",
   "authors": ["Smail"],
   "license": "MIT",

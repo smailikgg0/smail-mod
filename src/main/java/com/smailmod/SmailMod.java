@@ -1,7 +1,9 @@
 package com.smailmod;
 
 import com.smailmod.core.ConfigManager;
+import com.smailmod.core.Module;
 import com.smailmod.core.ModuleManager;
+import com.smailmod.hud.Notifications;
 import com.smailmod.visual.Effects;
 import com.smailmod.visual.Visuals;
 import com.smailmod.gui.SmailScreen;
@@ -15,6 +17,7 @@ import org.lwjgl.glfw.GLFW;
 public class SmailMod implements ClientModInitializer {
     public static final String ID = "smailmod";
     private boolean wasDown;
+    private boolean[] prevBind;
 
     @Override
     public void onInitializeClient() {
@@ -36,6 +39,27 @@ public class SmailMod implements ClientModInitializer {
                     else if (mc.currentScreen == null && mc.player != null) mc.setScreen(new SmailScreen());
                 }
                 wasDown = down;
+            }
+
+            // module hotkeys
+            if (prevBind == null || prevBind.length != ModuleManager.ALL.size())
+                prevBind = new boolean[ModuleManager.ALL.size()];
+            if (mc.currentScreen == null && mc.player != null) {
+                for (int i = 0; i < ModuleManager.ALL.size(); i++) {
+                    Module bm = ModuleManager.ALL.get(i);
+                    if (bm.bind <= 0) { prevBind[i] = false; continue; }
+                    boolean pressed = GLFW.glfwGetKey(mc.getWindow().getHandle(), bm.bind) == GLFW.GLFW_PRESS;
+                    if (bm == ModuleManager.ZOOM && bm.on("hold")) { // hold to zoom: active only while the key is down
+                        bm.enabled = pressed;
+                        prevBind[i] = pressed;
+                        continue;
+                    }
+                    if (pressed && !prevBind[i]) {
+                        bm.enabled = !bm.enabled;
+                        Notifications.toggled(bm);
+                    }
+                    prevBind[i] = pressed;
+                }
             }
 
             Visuals.hitColorTick();
